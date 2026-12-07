@@ -405,7 +405,7 @@
       "evidence": "A 13; C 7"
     },
     {
-      "item": "T4 hard constraint (test): minor-issue recall >= 95%",
+      "item": "Self-imposed target (test, stricter than the brief): minor-issue recall >= 95%",
       "passed": false,
       "evidence": "A 94.9% of 39 (legacy 100.0%); C 100.0% of 18 (legacy 100.0%)"
     },

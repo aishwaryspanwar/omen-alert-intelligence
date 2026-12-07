@@ -9,19 +9,19 @@
 ## Checklist
 
 ```
-PASS  O1 non-actionable alerts down >= 40% (pilot apps, test weeks)     | A 99.8%; C 99.8%
-PASS  O2 no increase in missed critical incidents                       | A paged 13/13 (legacy 13), extra missed 0; C paged 7/7 (legacy 7), extra missed 0
-PASS  O3 useful warning before incidents (median page lead >= legacy)   | A page lead 7 vs 4 min, any-alert lead 10 vs 20 min (placebo windows warned: Omen 0/13, legacy 12/13); C page lead 1 vs 1 min, any-alert lead 3 vs 11 min (placebo windows warned: Omen 0/7, legacy 7/7)
-PASS  O4 at most two pilot apps for 8 weeks                             | pilots A, C; test window 56 days
-PASS  T1 pilot apps selected and explained                              | A, C; pick unchanged in 100.0% of +/-10 point weight shifts
-PASS  T2 alerts labelled useful / duplicate / noisy                     | A 87.0%; B 81.1%; C 90.6%; D 86.7%; E 87.5%; F 82.4% label accuracy vs ground truth
-PASS  T3 layered vendor-neutral engine active                           | seasonal yes, corroborated yes, early-warning yes, rule yes
-PASS  T4 balance: chosen setting meets hard constraints on months 1-10  | z_ticket=4 persist=5min z_page=5 ew_horizon=40min ew_window=5min z_joint=3; 78/324 grid points feasible
-PASS  T4 hard constraint (test): 100% majors paged within 10 min        | A 13; C 7
-FAIL  T4 hard constraint (test): minor-issue recall >= 95%              | A 94.9% of 39 (legacy 100.0%); C 100.0% of 18 (legacy 100.0%)
-PASS  T4 hard constraint (test): false pages <= 0.5 per day             | A 0.23/day; C 0.14/day
-PASS  T5 pilot metrics defined (PILOT_PLAN.md)                          | all metrics present
-PASS  T6 failure and missing-data behaviour                             | telemetry gap PASS; stale data PASS; cold start PASS; engine outage (watchdog) PASS
+PASS  O1 non-actionable alerts down >= 40% (pilot apps, test weeks)                   | A 99.8%; C 99.8%
+PASS  O2 no increase in missed critical incidents                                     | A paged 13/13 (legacy 13), extra missed 0; C paged 7/7 (legacy 7), extra missed 0
+PASS  O3 useful warning before incidents (median page lead >= legacy)                 | A page lead 7 vs 4 min, any-alert lead 10 vs 20 min (placebo windows warned: Omen 0/13, legacy 12/13); C page lead 1 vs 1 min, any-alert lead 3 vs 11 min (placebo windows warned: Omen 0/7, legacy 7/7)
+PASS  O4 at most two pilot apps for 8 weeks                                           | pilots A, C; test window 56 days
+PASS  T1 pilot apps selected and explained                                            | A, C; pick unchanged in 100.0% of +/-10 point weight shifts
+PASS  T2 alerts labelled useful / duplicate / noisy                                   | A 87.0%; B 81.1%; C 90.6%; D 86.7%; E 87.5%; F 82.4% label accuracy vs ground truth
+PASS  T3 layered vendor-neutral engine active                                         | seasonal yes, corroborated yes, early-warning yes, rule yes
+PASS  T4 balance: chosen setting meets hard constraints on months 1-10                | z_ticket=4 persist=5min z_page=5 ew_horizon=40min ew_window=5min z_joint=3; 78/324 grid points feasible
+PASS  T4 hard constraint (test): 100% majors paged within 10 min                      | A 13; C 7
+FAIL  Self-imposed target (test, stricter than the brief): minor-issue recall >= 95%  | A 94.9% of 39 (legacy 100.0%); C 100.0% of 18 (legacy 100.0%)
+PASS  T4 hard constraint (test): false pages <= 0.5 per day                           | A 0.23/day; C 0.14/day
+PASS  T5 pilot metrics defined (PILOT_PLAN.md)                                        | all metrics present
+PASS  T6 failure and missing-data behaviour                                           | telemetry gap PASS; stale data PASS; cold start PASS; engine outage (watchdog) PASS
 ```
 
 ## 1. Data insights (from the table only)

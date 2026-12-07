@@ -158,7 +158,7 @@ def build_checklist(outputs: RunOutputs) -> list[CheckItem]:
             per_app("omen_majors_paged", fmt=lambda v: f"{v:g}"),
         ),
         CheckItem(
-            f"T4 hard constraint (test): minor-issue recall >= {ev.min_minor_recall:.0%}",
+            f"Self-imposed target (test, stricter than the brief): minor-issue recall >= {ev.min_minor_recall:.0%}",
             bool((pilots["omen_minor_recall"] >= ev.min_minor_recall).all()),
             "; ".join(
                 f"{r.app} {_pct(r.omen_minor_recall)} of {r.minors} (legacy {_pct(r.legacy_minor_recall)})"

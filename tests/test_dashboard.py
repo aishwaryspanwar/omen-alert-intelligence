@@ -24,6 +24,8 @@ def _write_minimal_results(directory: Path) -> None:
         "legacy_majors_paged": 3,
         "omen_majors_paged": 3,
         "omen_minor_recall": 0.97,
+        "minors": 30,
+        "extra_missed_vs_legacy": 0,
     }
     metrics = {
         "pilot_apps": ["A"],
@@ -54,9 +56,9 @@ def test_dashboard_is_generated_self_contained_and_labelled(tmp_path: Path) -> N
     html = write_dashboard(tmp_path).read_text(encoding="utf-8")
     assert (tmp_path / "dashboard.html").is_file()
     assert DATA_PLACEHOLDER not in html  # data was injected
-    assert "simulated data" in html
+    assert "simulated data" in html.lower()
     assert "<script src" not in html and "<link" not in html  # no CDN or external assets
-    assert '"omen": 2.5' in html  # a headline KPI made it in
+    assert '"omen": "2.5"' in html  # a headline KPI made it in
 
 
 def test_dashboard_fails_loudly_without_results(tmp_path: Path) -> None:
