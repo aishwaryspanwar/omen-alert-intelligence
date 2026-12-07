@@ -1,0 +1,11 @@
+criterion,shift_points,pick,same_as_base,third_place,margin_to_third
+noise_volume,-10.000,A+C,True,E,32.543
+noise_volume,10.000,A+C,True,E,31.902
+criticality,-10.000,A+C,True,E,31.055
+criticality,10.000,A+C,True,E,35.513
+downtime,-10.000,A+C,True,E,34.847
+downtime,10.000,A+C,True,E,28.918
+testability,-10.000,A+C,True,E,31.317
+testability,10.000,A+C,True,E,33.232
+warning_gap,-10.000,A+C,True,E,34.440
+warning_gap,10.000,A+C,True,E,31.561

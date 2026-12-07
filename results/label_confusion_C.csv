@@ -1,0 +1,5 @@
+truth_label,useful,duplicate,noisy-flapping,noisy-transient
+useful,474,103,35,2
+duplicate,86,371426,125,6
+noisy-flapping,161,153,19521,0
+noisy-transient,408,297,39709,2837

@@ -1,0 +1,21 @@
+[project]
+name = "omen"
+version = "0.1.0"
+description = "Omen: fewer alerts, earlier warnings, zero missed incidents."
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["omen"]
+known-local-folder = ["helpers"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+filterwarnings = ["error"]

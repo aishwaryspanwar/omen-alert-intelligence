@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omen dashboard (simulated data)</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e3e3e0;
+    --text-primary: #191919; --text-secondary: #666666; --grid: #ececea;
+    --legacy: #f47230; --omen: #257de0; --precursor: #f2a600; --impact: #ec4647;
+    --pass: #008a17; --fail: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2a2a;
+      --legacy: #e76624; --omen: #338ced; --precursor: #d28e05; --impact: #eb6263;
+      --pass: #0aac23; --fail: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 28px 32px 48px;
+  }
+  header { max-width: 1180px; margin: 0 auto 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 0 0 2px; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--text-secondary); margin-left: 8px; vertical-align: 3px;
+  }
+  .note {
+    margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--surface-1);
+    border: 1px solid var(--border); border-left: 4px solid var(--precursor); color: var(--text-primary);
+  }
+  main { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .kpi-label { color: var(--text-secondary); font-size: 13px; margin-bottom: 6px; }
+  .kpi-value { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi-legacy { color: var(--text-secondary); font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend { display: flex; gap: 16px; color: var(--text-secondary); font-size: 12px; margin: 8px 0 0; }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .caption { color: var(--text-secondary); font-size: 12px; margin: 8px 0 0; }
+  svg text { fill: var(--text-secondary); font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .status { font-weight: 700; white-space: nowrap; }
+  .status.pass { color: var(--pass); } .status.fail { color: var(--fail); }
+  .evidence { color: var(--text-secondary); font-size: 12px; }
+  #tooltip {
+    position: fixed; pointer-events: none; opacity: 0; transition: opacity 80ms; z-index: 10;
+    background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.18); max-width: 280px;
+  }
+  #tooltip b { display: block; margin-bottom: 2px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <h1 id="title"></h1>
+    <p class="sub"><span id="tagline"></span><span class="badge">simulated data</span></p>
+    <div class="note" id="expectation"></div>
+  </header>
+  <main>
+    <section class="kpis" id="kpis" aria-label="Headline numbers for the pilot apps"></section>
+
+    <section class="two">
+      <div class="card">
+        <h2>Alerts per day, legacy vs Omen <span class="badge">simulated data</span></h2>
+        <p class="sub">All six apps, last 8 weeks, log scale. Hover a bar for details.</p>
+        <div id="apps-chart"></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--legacy)"></i>Legacy alerts</span><span><i class="swatch" style="background:var(--omen)"></i>Omen notifications (P1+P2)</span></div>
+      </div>
+      <div class="card">
+        <h2>Per app <span class="badge">simulated data</span></h2>
+        <table id="apps-table"></table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="timeline-title"></h2>
+      <p class="sub">Seasonal z-score per metric around one major incident. Yellow: precursor; red: impact. Hover to read values and alerts.</p>
+      <div id="timeline"></div>
+      <div class="legend"><span><i class="swatch" style="background:var(--legacy)"></i>Legacy alert</span><span><i class="swatch" style="background:var(--omen)"></i>Omen notification (triangle = page, circle = ticket)</span></div>
+    </section>
+
+    <section class="card">
+      <h2>PASS/FAIL checklist <span class="badge">simulated data</span></h2>
+      <table id="checklist"></table>
+    </section>
+  </main>
+  <div id="tooltip" role="status"></div>
+</div>
+<script>
+const DATA = /*__OMEN_DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tooltip");
+
+function el(tag, attrs = {}, parent = null) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+function fmt(value, digits = 1) {
+  if (value === null || value === undefined || Number.isNaN(value)) return "-";
+  return typeof value === "number" ? value.toLocaleString(undefined, { maximumFractionDigits: digits }) : String(value);
+}
+function pct(value) { return value === null ? "-" : (100 * value).toFixed(1) + "%"; }
+function showTip(event, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (event.clientY + 14) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function hover(node, html) {
+  node.addEventListener("mousemove", (e) => showTip(e, html));
+  node.addEventListener("mouseleave", hideTip);
+}
+function text(parent, x, y, content, attrs = {}) {
+  const node = el("text", { x, y, ...attrs }, parent); node.textContent = content; return node;
+}
+
+function renderHeader() {
+  document.getElementById("title").textContent = DATA.title;
+  document.getElementById("tagline").textContent = DATA.tagline;
+  document.getElementById("expectation").textContent = DATA.expectation;
+}
+
+function renderKpis() {
+  const box = document.getElementById("kpis");
+  for (const kpi of DATA.kpis) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const unit = kpi.unit ? " " + kpi.unit : "";
+    card.innerHTML =
+      `<div class="kpi-label">${kpi.label} <span class="badge">pilot apps</span></div>` +
+      `<div class="kpi-value" style="color:var(--omen)">${fmt(kpi.omen)}${unit}</div>` +
+      `<div class="kpi-legacy">Omen &middot; legacy ${fmt(kpi.legacy)}${unit}</div>`;
+    box.appendChild(card);
+  }
+}
+
+function renderAppsChart() {
+  const apps = DATA.apps, width = 620, height = 280, m = { t: 12, r: 12, b: 34, l: 52 };
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img",
+    "aria-label": "Alerts per day legacy vs Omen per app, log scale" }, document.getElementById("apps-chart"));
+  const plotH = height - m.t - m.b, plotW = width - m.l - m.r;
+  const lo = 0.5, hi = Math.max(...apps.map((a) => a.legacy_per_day)) * 1.3;
+  const y = (v) => m.t + plotH * (1 - (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)));
+  for (const tick of [1, 10, 100, 1000]) {
+    if (tick > hi) continue;
+    el("line", { x1: m.l, x2: width - m.r, y1: y(tick), y2: y(tick), stroke: "var(--grid)" }, svg);
+    text(svg, m.l - 8, y(tick) + 4, tick.toLocaleString(), { "text-anchor": "end" });
+  }
+  const band = plotW / apps.length, bar = Math.min(26, band / 3);
+  apps.forEach((app, i) => {
+    const cx = m.l + band * (i + 0.5);
+    [["legacy_per_day", "var(--legacy)", -1, "Legacy"], ["omen_per_day", "var(--omen)", 1, "Omen"]].forEach(([key, color, side, name]) => {
+      const x = cx + (side < 0 ? -bar - 1 : 1), top = y(app[key]);
+      const rect = el("rect", { x, y: top, width: bar, height: m.t + plotH - top, rx: 3, fill: color }, svg);
+      hover(rect, `<b>App ${app.app}${app.pilot ? " (pilot)" : ""}: ${name}</b>${fmt(app[key])} per day<br>` +
+        `Non-actionable cut: ${pct(app.nonactionable_reduction)}<br>False pages/day: legacy ${fmt(app.legacy_false_pages_per_day, 2)}, Omen ${fmt(app.omen_false_pages_per_day, 2)}`);
+    });
+    text(svg, cx, height - m.b + 18, app.app + (app.pilot ? " *" : ""), { "text-anchor": "middle" });
+  });
+  text(svg, m.l, height - 4, "* pilot app", {});
+}
+
+function renderAppsTable() {
+  const rows = DATA.apps.map((a) =>
+    `<tr><td>${a.app}${a.pilot ? " <span class=badge>pilot</span>" : ""}</td>` +
+    `<td class=num>${fmt(a.legacy_per_day)} &rarr; ${fmt(a.omen_per_day)}</td>` +
+    `<td class=num>${pct(a.nonactionable_reduction)}</td>` +
+    `<td class=num>${a.omen_majors_paged}/${a.majors}</td>` +
+    `<td class=num>${pct(a.omen_minor_recall)}</td>` +
+    `<td class=num>${fmt(a.omen_false_pages_per_day, 2)}</td></tr>`).join("");
+  document.getElementById("apps-table").innerHTML =
+    "<thead><tr><th>App</th><th class=num>Alerts/day</th><th class=num>Noise cut</th><th class=num>Majors paged</th>" +
+    "<th class=num>Minor recall</th><th class=num>False pages/day</th></tr></thead><tbody>" + rows + "</tbody>";
+}
+
+function renderTimeline() {
+  const tl = DATA.timeline, s = tl.series, n = s.offset_min.length;
+  document.getElementById("timeline-title").innerHTML =
+    `App ${tl.app}: one major incident, minute by minute <span class="badge">simulated data</span>`;
+  const width = 1100, rowH = 92, stripH = 64, m = { t: 8, r: 14, b: 30, l: 86 };
+  const height = m.t + rowH * tl.metrics.length + stripH + m.b;
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img",
+    "aria-label": "Incident timeline with metric z-scores, legacy alerts and Omen notifications" }, document.getElementById("timeline"));
+  const x0 = s.offset_min[0], x1 = s.offset_min[n - 1] + 1;
+  const x = (v) => m.l + (width - m.l - m.r) * (v - x0) / (x1 - x0);
+  const phaseSpan = (phase) => {
+    const idx = s.phase.map((p, i) => (p === phase ? i : -1)).filter((i) => i >= 0);
+    return idx.length ? [s.offset_min[idx[0]], s.offset_min[idx[idx.length - 1]] + 1] : null;
+  };
+  const bottom = m.t + rowH * tl.metrics.length + stripH;
+  [["precursor", "var(--precursor)", 0.18], ["impact", "var(--impact)", 0.1]].forEach(([phase, color, alpha]) => {
+    const span = phaseSpan(phase);
+    if (span) el("rect", { x: x(span[0]), y: m.t, width: x(span[1]) - x(span[0]), height: bottom - m.t, fill: color, opacity: alpha }, svg);
+  });
+  tl.metrics.forEach((name, row) => {
+    const values = s[name], top = m.t + row * rowH, h = rowH - 18;
+    const finite = values.filter((v) => v !== null);
+    const vmin = Math.min(0, ...finite), vmax = Math.max(1, ...finite);
+    const y = (v) => top + h * (1 - (v - vmin) / (vmax - vmin));
+    el("line", { x1: m.l, x2: width - m.r, y1: y(0), y2: y(0), stroke: "var(--grid)" }, svg);
+    text(svg, m.l - 10, top + h / 2, name, { "text-anchor": "end" });
+    text(svg, m.l - 10, top + h / 2 + 13, "z-score", { "text-anchor": "end" });
+    const path = values.map((v, i) => (v === null ? "" : `${i && values[i - 1] !== null ? "L" : "M"}${x(s.offset_min[i]).toFixed(1)},${y(v).toFixed(1)}`)).join("");
+    el("path", { d: path, fill: "none", stroke: "var(--omen)", "stroke-width": 1.6 }, svg);
+  });
+  const stripTop = m.t + rowH * tl.metrics.length, legacyY = stripTop + 16, omenY = stripTop + 44;
+  text(svg, m.l - 10, legacyY + 4, "legacy", { "text-anchor": "end" });
+  text(svg, m.l - 10, omenY + 4, "Omen", { "text-anchor": "end" });
+  for (const ev of tl.events) {
+    const cx = x(ev.offset_min + 0.5);
+    const label = `<b>${ev.system} ${ev.kind} at ${ev.offset_min >= 0 ? "+" : ""}${ev.offset_min} min</b>P${ev.severity} &middot; ${ev.detector}`;
+    if (ev.system === "legacy") {
+      hover(el("rect", { x: cx - 1, y: legacyY - 9, width: 2.5, height: 18, fill: "var(--legacy)" }, svg), label);
+    } else if (ev.severity === 1) {
+      hover(el("path", { d: `M${cx - 8},${omenY - 8}L${cx + 8},${omenY - 8}L${cx},${omenY + 7}Z`, fill: "var(--omen)", stroke: "var(--surface-1)", "stroke-width": 2 }, svg), label);
+    } else {
+      hover(el("circle", { cx, cy: omenY, r: 7, fill: "var(--omen)", stroke: "var(--surface-1)", "stroke-width": 2 }, svg), label);
+    }
+  }
+  el("line", { x1: x(0), x2: x(0), y1: m.t, y2: bottom, stroke: "var(--impact)", "stroke-width": 1.2 }, svg);
+  for (let t = Math.ceil(x0 / 30) * 30; t < x1; t += 30) text(svg, x(t), height - 10, (t > 0 ? "+" : "") + t, { "text-anchor": "middle" });
+  text(svg, width - m.r, height - 10, "minutes from impact start", { "text-anchor": "end" });
+  // crosshair: read every metric at the hovered minute
+  const cross = el("line", { y1: m.t, y2: stripTop, stroke: "var(--text-secondary)", "stroke-dasharray": "3 3", opacity: 0 }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: width - m.l - m.r, height: stripTop - m.t, fill: "transparent" }, svg);
+  hit.addEventListener("mousemove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const offset = Math.floor(x0 + ((e.clientX - box.left) * (width / box.width) - m.l) / (width - m.l - m.r) * (x1 - x0));
+    const i = Math.max(0, Math.min(n - 1, offset - x0));
+    cross.setAttribute("x1", x(s.offset_min[i] + 0.5)); cross.setAttribute("x2", x(s.offset_min[i] + 0.5)); cross.setAttribute("opacity", 1);
+    showTip(e, `<b>${s.offset_min[i] >= 0 ? "+" : ""}${s.offset_min[i]} min (${s.phase[i]})</b>` +
+      tl.metrics.map((name) => `${name}: z ${fmt(s[name][i], 1)}`).join("<br>"));
+  });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); hideTip(); });
+}
+
+function renderChecklist() {
+  const rows = DATA.checklist.map((c) =>
+    `<tr><td class="status ${c.passed ? "pass" : "fail"}">${c.passed ? "&#10003; PASS" : "&#10007; FAIL"}</td>` +
+    `<td>${c.item}<div class="evidence">${c.evidence}</div></td></tr>`).join("");
+  document.getElementById("checklist").innerHTML = "<thead><tr><th>Result</th><th>Check and evidence</th></tr></thead><tbody>" + rows + "</tbody>";
+}
+
+renderHeader(); renderKpis(); renderAppsChart(); renderAppsTable(); renderTimeline(); renderChecklist();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+feature,coefficient
+intercept,-2.8792
+is_page,0.2101
+refires_last_hour,-0.1026
+metric_latency,-0.0500
+metric_error_rate,-0.0431
+hour_sin,-0.0274
+hour_cos,-0.0127
+in_maintenance,0.0019

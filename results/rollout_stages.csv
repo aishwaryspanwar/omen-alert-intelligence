@@ -1,0 +1,11 @@
+app,stage,notifications_per_day,nonactionable_per_day,nonactionable_reduction,false_pages_per_day,majors_paged,minor_recall,median_page_lead_min,median_useful_lead_min
+C,0 legacy as-is,1221.9107,1196.6429,0.0000,0.7857,7/7,1.0000,1.0000,1.0000
+C,1 merge duplicate copies,175.8036,172.1964,0.8561,0.1786,7/7,1.0000,1.0000,1.0000
+C,2 + group into problems,41.9107,40.7500,0.9659,0.0893,7/7,0.8889,1.0000,1.0000
+C,3 + seasonal thresholds and persistence,3.0357,2.0893,0.9983,0.1071,7/7,1.0000,1.0000,3.0000
+C,4 + early warning and joint notice (full Omen),2.8393,2.1071,0.9982,0.1429,7/7,0.9444,1.0000,3.0000
+A,0 legacy as-is,902.1429,862.7679,0.0000,1.3929,13/13,1.0000,4.0000,4.0000
+A,1 merge duplicate copies,174.6964,167.0357,0.8064,0.4286,13/13,1.0000,4.0000,4.0000
+A,2 + group into problems,42.3393,39.9286,0.9537,0.2143,13/13,0.8974,4.0000,6.0000
+A,3 + seasonal thresholds and persistence,3.4286,1.4464,0.9983,0.2321,13/13,0.9487,7.0000,10.0000
+A,4 + early warning and joint notice (full Omen),2.8929,1.4286,0.9983,0.2321,13/13,0.9487,7.0000,10.0000

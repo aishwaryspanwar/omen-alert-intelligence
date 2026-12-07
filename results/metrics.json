@@ -1,0 +1,428 @@
+{
+  "project": "Omen",
+  "data_note": "all metric, alert and incident data are SIMULATED from the brief's summary table",
+  "pilot_apps": [
+    "C",
+    "A"
+  ],
+  "chosen_params": {
+    "z_ticket": 4.0,
+    "persist_minutes": 5,
+    "z_page": 5.0,
+    "z_extreme": 10.0,
+    "ew_horizon_min": 40,
+    "ew_half_window_min": 5,
+    "z_joint": 3.0
+  },
+  "shadow_test": [
+    {
+      "app": "A",
+      "pilot": true,
+      "legacy_per_day": 902.1428571428571,
+      "omen_per_day": 2.892857142857143,
+      "legacy_nonactionable_per_day": 862.7678571428571,
+      "omen_nonactionable_per_day": 1.4285714285714286,
+      "nonactionable_reduction": 0.9983441995239574,
+      "total_reduction": 0.996793349168646,
+      "legacy_precision": 0.04364608076009502,
+      "omen_precision": 0.5061728395061729,
+      "legacy_false_pages_per_day": 1.3928571428571428,
+      "omen_false_pages_per_day": 0.23214285714285715,
+      "majors": 13,
+      "legacy_majors_paged": 13,
+      "omen_majors_paged": 13,
+      "extra_missed_vs_legacy": 0,
+      "minors": 39,
+      "legacy_minor_recall": 1.0,
+      "omen_minor_recall": 0.9487179487179487,
+      "legacy_median_warning_min": 20.0,
+      "omen_median_warning_min": 10.0,
+      "legacy_median_page_warning_min": 4.0,
+      "omen_median_page_warning_min": 7.0,
+      "legacy_majors_warned_before_start": 13,
+      "omen_majors_warned_before_start": 12,
+      "legacy_placebo_warned": 12,
+      "omen_placebo_warned": 0,
+      "legacy_median_useful_warning_min": 4.0,
+      "omen_median_useful_warning_min": 10.0,
+      "legacy_majors_useful_warning": 10,
+      "omen_majors_useful_warning": 12,
+      "omen_max_pages_per_major": 2
+    },
+    {
+      "app": "B",
+      "pilot": false,
+      "legacy_per_day": 352.98214285714283,
+      "omen_per_day": 4.625,
+      "legacy_nonactionable_per_day": 310.5357142857143,
+      "omen_nonactionable_per_day": 1.2857142857142858,
+      "nonactionable_reduction": 0.9958596894767108,
+      "total_reduction": 0.9868973541761522,
+      "legacy_precision": 0.12025092325593156,
+      "omen_precision": 0.722007722007722,
+      "legacy_false_pages_per_day": 0.44642857142857145,
+      "omen_false_pages_per_day": 0.16071428571428573,
+      "majors": 3,
+      "legacy_majors_paged": 3,
+      "omen_majors_paged": 3,
+      "extra_missed_vs_legacy": 0,
+      "minors": 131,
+      "legacy_minor_recall": 1.0,
+      "omen_minor_recall": 0.916030534351145,
+      "legacy_median_warning_min": 36.0,
+      "omen_median_warning_min": 30.0,
+      "legacy_median_page_warning_min": 4.0,
+      "omen_median_page_warning_min": 18.0,
+      "legacy_majors_warned_before_start": 3,
+      "omen_majors_warned_before_start": 3,
+      "legacy_placebo_warned": 3,
+      "omen_placebo_warned": 1,
+      "legacy_median_useful_warning_min": 4.0,
+      "omen_median_useful_warning_min": 30.0,
+      "legacy_majors_useful_warning": 2,
+      "omen_majors_useful_warning": 3,
+      "omen_max_pages_per_major": 1
+    },
+    {
+      "app": "C",
+      "pilot": true,
+      "legacy_per_day": 1221.9107142857142,
+      "omen_per_day": 2.8392857142857144,
+      "legacy_nonactionable_per_day": 1196.642857142857,
+      "omen_nonactionable_per_day": 2.107142857142857,
+      "nonactionable_reduction": 0.9982391213513997,
+      "total_reduction": 0.9976763558244552,
+      "legacy_precision": 0.02067897175091704,
+      "omen_precision": 0.25786163522012584,
+      "legacy_false_pages_per_day": 0.7857142857142857,
+      "omen_false_pages_per_day": 0.14285714285714285,
+      "majors": 7,
+      "legacy_majors_paged": 7,
+      "omen_majors_paged": 7,
+      "extra_missed_vs_legacy": 0,
+      "minors": 18,
+      "legacy_minor_recall": 1.0,
+      "omen_minor_recall": 0.9444444444444444,
+      "legacy_median_warning_min": 11.0,
+      "omen_median_warning_min": 3.0,
+      "legacy_median_page_warning_min": 1.0,
+      "omen_median_page_warning_min": 1.0,
+      "legacy_majors_warned_before_start": 7,
+      "omen_majors_warned_before_start": 6,
+      "legacy_placebo_warned": 7,
+      "omen_placebo_warned": 0,
+      "legacy_median_useful_warning_min": 1.0,
+      "omen_median_useful_warning_min": 3.0,
+      "legacy_majors_useful_warning": 4,
+      "omen_majors_useful_warning": 6,
+      "omen_max_pages_per_major": 2
+    },
+    {
+      "app": "D",
+      "pilot": false,
+      "legacy_per_day": 184.48214285714286,
+      "omen_per_day": 5.392857142857143,
+      "legacy_nonactionable_per_day": 140.30357142857142,
+      "omen_nonactionable_per_day": 0.6428571428571429,
+      "nonactionable_reduction": 0.995418098510882,
+      "total_reduction": 0.9707675926822186,
+      "legacy_precision": 0.23947342948407702,
+      "omen_precision": 0.880794701986755,
+      "legacy_false_pages_per_day": 0.17857142857142858,
+      "omen_false_pages_per_day": 0.05357142857142857,
+      "majors": 1,
+      "legacy_majors_paged": 1,
+      "omen_majors_paged": 1,
+      "extra_missed_vs_legacy": 0,
+      "minors": 219,
+      "legacy_minor_recall": 1.0,
+      "omen_minor_recall": 0.8904109589041096,
+      "legacy_median_warning_min": 46.0,
+      "omen_median_warning_min": 25.0,
+      "legacy_median_page_warning_min": 0.0,
+      "omen_median_page_warning_min": 10.0,
+      "legacy_majors_warned_before_start": 1,
+      "omen_majors_warned_before_start": 1,
+      "legacy_placebo_warned": 1,
+      "omen_placebo_warned": 0,
+      "legacy_median_useful_warning_min": 0.0,
+      "omen_median_useful_warning_min": 25.0,
+      "legacy_majors_useful_warning": 0,
+      "omen_majors_useful_warning": 1,
+      "omen_max_pages_per_major": 1
+    },
+    {
+      "app": "E",
+      "pilot": false,
+      "legacy_per_day": 653.6964285714286,
+      "omen_per_day": 3.1785714285714284,
+      "legacy_nonactionable_per_day": 614.4107142857143,
+      "omen_nonactionable_per_day": 1.4464285714285714,
+      "nonactionable_reduction": 0.9976458278838608,
+      "total_reduction": 0.9951375420001639,
+      "legacy_precision": 0.06009779550359218,
+      "omen_precision": 0.5449438202247191,
+      "legacy_false_pages_per_day": 0.19642857142857142,
+      "omen_false_pages_per_day": 0.08928571428571429,
+      "majors": 4,
+      "legacy_majors_paged": 4,
+      "omen_majors_paged": 4,
+      "extra_missed_vs_legacy": 0,
+      "minors": 56,
+      "legacy_minor_recall": 1.0,
+      "omen_minor_recall": 1.0,
+      "legacy_median_warning_min": 33.0,
+      "omen_median_warning_min": 15.0,
+      "legacy_median_page_warning_min": 1.0,
+      "omen_median_page_warning_min": 1.5,
+      "legacy_majors_warned_before_start": 4,
+      "omen_majors_warned_before_start": 4,
+      "legacy_placebo_warned": 3,
+      "omen_placebo_warned": 1,
+      "legacy_median_useful_warning_min": 2.0,
+      "omen_median_useful_warning_min": 12.0,
+      "legacy_majors_useful_warning": 3,
+      "omen_majors_useful_warning": 4,
+      "omen_max_pages_per_major": 1
+    },
+    {
+      "app": "F",
+      "pilot": false,
+      "legacy_per_day": 300.26785714285717,
+      "omen_per_day": 5.125,
+      "legacy_nonactionable_per_day": 245.73214285714286,
+      "omen_nonactionable_per_day": 0.6428571428571429,
+      "nonactionable_reduction": 0.9973839110529757,
+      "total_reduction": 0.9829319060362771,
+      "legacy_precision": 0.1816235504014273,
+      "omen_precision": 0.8745644599303136,
+      "legacy_false_pages_per_day": 0.17857142857142858,
+      "omen_false_pages_per_day": 0.14285714285714285,
+      "majors": 5,
+      "legacy_majors_paged": 5,
+      "omen_majors_paged": 5,
+      "extra_missed_vs_legacy": 0,
+      "minors": 189,
+      "legacy_minor_recall": 1.0,
+      "omen_minor_recall": 0.8783068783068783,
+      "legacy_median_warning_min": 35.0,
+      "omen_median_warning_min": 27.0,
+      "legacy_median_page_warning_min": 18.0,
+      "omen_median_page_warning_min": 23.0,
+      "legacy_majors_warned_before_start": 5,
+      "omen_majors_warned_before_start": 5,
+      "legacy_placebo_warned": 5,
+      "omen_placebo_warned": 2,
+      "legacy_median_useful_warning_min": 18.0,
+      "omen_median_useful_warning_min": 27.0,
+      "legacy_majors_useful_warning": 5,
+      "omen_majors_useful_warning": 5,
+      "omen_max_pages_per_major": 2
+    }
+  ],
+  "label_accuracy": {
+    "A": {
+      "four_class": 0.8701047083561615,
+      "useful_vs_noise": 0.9799306433396486,
+      "useful_precision": 0.6744858436528285,
+      "useful_recall": 0.9544542226339354,
+      "evidence_resolution": {
+        "unrated: records decide": 228537,
+        "records and operator agree": 92420,
+        "no record, lone operator vote: treated as noise": 2114,
+        "no record, >=2 operator votes nearby: unrecorded issue": 1900,
+        "record window, operator said not useful: records win": 1746
+      }
+    },
+    "B": {
+      "four_class": 0.8114715152283059,
+      "useful_vs_noise": 0.9798143778013589,
+      "useful_precision": 0.9084356127021235,
+      "useful_recall": 0.9247091485986251,
+      "evidence_resolution": {
+        "unrated: records decide": 88448,
+        "records and operator agree": 35169,
+        "no record, lone operator vote: treated as noise": 1026,
+        "record window, operator said not useful: records win": 917,
+        "no record, >=2 operator votes nearby: unrecorded issue": 718
+      }
+    },
+    "C": {
+      "four_class": 0.9056261384701259,
+      "useful_vs_noise": 0.9827928782592117,
+      "useful_precision": 0.5343239849309335,
+      "useful_recall": 0.9037168141592921,
+      "evidence_resolution": {
+        "unrated: records decide": 304649,
+        "records and operator agree": 123825,
+        "no record, >=2 operator votes nearby: unrecorded issue": 2967,
+        "no record, lone operator vote: treated as noise": 2426,
+        "record window, operator said not useful: records win": 1476
+      }
+    },
+    "D": {
+      "four_class": 0.8668124961488693,
+      "useful_vs_noise": 0.9724104997227185,
+      "useful_precision": 0.950951321966889,
+      "useful_recall": 0.9391739369166006,
+      "evidence_resolution": {
+        "unrated: records decide": 45490,
+        "records and operator agree": 17634,
+        "record window, operator said not useful: records win": 893,
+        "no record, lone operator vote: treated as noise": 485,
+        "no record, >=2 operator votes nearby: unrecorded issue": 414
+      }
+    },
+    "E": {
+      "four_class": 0.8747717304114826,
+      "useful_vs_noise": 0.9830355161879405,
+      "useful_precision": 0.8193977890429366,
+      "useful_recall": 0.9294076896432283,
+      "evidence_resolution": {
+        "unrated: records decide": 163828,
+        "records and operator agree": 66346,
+        "no record, lone operator vote: treated as noise": 1668,
+        "no record, >=2 operator votes nearby: unrecorded issue": 1334,
+        "record window, operator said not useful: records win": 1196
+      }
+    },
+    "F": {
+      "four_class": 0.8239004210955906,
+      "useful_vs_noise": 0.9728235665126977,
+      "useful_precision": 0.9116148751910341,
+      "useful_recall": 0.9374017810371923,
+      "evidence_resolution": {
+        "unrated: records decide": 75509,
+        "records and operator agree": 29629,
+        "record window, operator said not useful: records win": 1213,
+        "no record, lone operator vote: treated as noise": 846,
+        "no record, >=2 operator votes nearby: unrecorded issue": 617
+      }
+    }
+  },
+  "resilience": [
+    {
+      "name": "telemetry gap",
+      "passed": true,
+      "expectation": "'data missing' alert within 3 min of a 3 h latency gap",
+      "observed": "alert after 2 min",
+      "details": {
+        "gap_start_minute": 439200,
+        "alert_delay_min": 2.0
+      }
+    },
+    {
+      "name": "stale data",
+      "passed": true,
+      "expectation": "readings 10 min late (> 3 min) treated as missing; alert within 3 min",
+      "observed": "alert after 2 min",
+      "details": {
+        "stale_start_minute": 439200,
+        "alert_delay_min": 2.0
+      }
+    },
+    {
+      "name": "cold start",
+      "passed": true,
+      "expectation": "baseline not ready -> legacy static thresholds (deduped); all majors still paged; more alerts, not fewer",
+      "observed": "baseline ready=False; majors paged 7/7; 41.0 notifications/day vs 2.8 when warm",
+      "details": {
+        "notifications_per_day": 41.0,
+        "majors_paged": 7,
+        "majors": 7
+      }
+    },
+    {
+      "name": "engine outage (watchdog)",
+      "passed": true,
+      "expectation": "'degraded' notice within 2 min; deduped legacy rules page the major inside the outage within 10 min of impact",
+      "observed": "notice after 2 min; major paged at -7 min vs impact start",
+      "details": {
+        "outage_minutes": 194,
+        "notice_delay_min": 2.0,
+        "page_delay_min": -7.0
+      }
+    }
+  ],
+  "phase2_model": {
+    "C": {
+      "train_ratings": 108572,
+      "test_ratings": 20675,
+      "auc_vs_operator_ratings": 0.5430126031643123,
+      "auc_vs_ground_truth": 0.6227311631594034
+    },
+    "A": {
+      "train_ratings": 81879,
+      "test_ratings": 15242,
+      "auc_vs_operator_ratings": 0.5685511591197939,
+      "auc_vs_ground_truth": 0.6428764044709306
+    }
+  },
+  "checklist": [
+    {
+      "item": "O1 non-actionable alerts down >= 40% (pilot apps, test weeks)",
+      "passed": true,
+      "evidence": "A 99.8%; C 99.8%"
+    },
+    {
+      "item": "O2 no increase in missed critical incidents",
+      "passed": true,
+      "evidence": "A paged 13/13 (legacy 13), extra missed 0; C paged 7/7 (legacy 7), extra missed 0"
+    },
+    {
+      "item": "O3 useful warning before incidents (median page lead >= legacy)",
+      "passed": true,
+      "evidence": "A page lead 7 vs 4 min, any-alert lead 10 vs 20 min (placebo windows warned: Omen 0/13, legacy 12/13); C page lead 1 vs 1 min, any-alert lead 3 vs 11 min (placebo windows warned: Omen 0/7, legacy 7/7)"
+    },
+    {
+      "item": "O4 at most two pilot apps for 8 weeks",
+      "passed": true,
+      "evidence": "pilots A, C; test window 56 days"
+    },
+    {
+      "item": "T1 pilot apps selected and explained",
+      "passed": true,
+      "evidence": "A, C; pick unchanged in 100.0% of +/-10 point weight shifts"
+    },
+    {
+      "item": "T2 alerts labelled useful / duplicate / noisy",
+      "passed": true,
+      "evidence": "A 87.0%; B 81.1%; C 90.6%; D 86.7%; E 87.5%; F 82.4% label accuracy vs ground truth"
+    },
+    {
+      "item": "T3 layered vendor-neutral engine active",
+      "passed": true,
+      "evidence": "seasonal yes, corroborated yes, early-warning yes, rule yes"
+    },
+    {
+      "item": "T4 balance: chosen setting meets hard constraints on months 1-10",
+      "passed": true,
+      "evidence": "z_ticket=4 persist=5min z_page=5 ew_horizon=40min ew_window=5min z_joint=3; 74/324 grid points feasible"
+    },
+    {
+      "item": "T4 hard constraint (test): 100% majors paged within 10 min",
+      "passed": true,
+      "evidence": "A 13; C 7"
+    },
+    {
+      "item": "T4 hard constraint (test): minor-issue recall >= 95%",
+      "passed": false,
+      "evidence": "A 94.9% of 39 (legacy 100.0%); C 94.4% of 18 (legacy 100.0%)"
+    },
+    {
+      "item": "T4 hard constraint (test): false pages <= 0.5 per day",
+      "passed": true,
+      "evidence": "A 0.23/day; C 0.14/day"
+    },
+    {
+      "item": "T5 pilot metrics defined (PILOT_PLAN.md)",
+      "passed": true,
+      "evidence": "all metrics present"
+    },
+    {
+      "item": "T6 failure and missing-data behaviour",
+      "passed": true,
+      "evidence": "telemetry gap PASS; stale data PASS; cold start PASS; engine outage (watchdog) PASS"
+    }
+  ]
+}
