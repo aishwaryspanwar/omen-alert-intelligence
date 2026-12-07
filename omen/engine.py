@@ -230,9 +230,11 @@ class OmenEngine:
     def group(self, signals: pd.DataFrame, start_minute: int) -> pd.DataFrame:
         """One notification per problem, plus at most one escalation when it gets worse.
 
-        Pages group app-wide: an incident that trips several page rules is one problem,
-        so it pages once. Tickets group by symptom (same metric, or a multi-metric
-        problem), so an unrelated real issue is not masked by an open noisy ticket.
+        Safety exception: the first page in a problem is always delivered, even if a
+        ticket-level escalation was already spent. Pages group app-wide: an incident that
+        trips several page rules is one problem, so it pages once (plus one escalation).
+        Tickets group by symptom (same metric, or a multi-metric problem), so an unrelated
+        real issue is not masked by an open noisy ticket.
         """
         groupable = (signals["severity"] <= Severity.P2) & (signals["origin"] != DATA_QUALITY)
         active = signals[groupable].sort_values(["start", "severity"], kind="stable")
@@ -254,7 +256,7 @@ class OmenEngine:
                 problem = _Problem(ident=len(rows), opened=start, last_end=end, urgency=urgency)
                 open_problems.append(problem)
                 rows.append(_notification_row(start, severity, "open", problem.ident, detector))
-            elif urgency > problem.urgency and not problem.escalated:
+            elif urgency > problem.urgency and (not problem.escalated or problem.first_page(urgency)):
                 problem.urgency, problem.escalated = urgency, True
                 rows.append(_notification_row(start, severity, "escalation", problem.ident, detector))
             problem.absorb(end, metric)
@@ -290,6 +292,9 @@ class _Problem:
     @property
     def paged(self) -> bool:
         return self.urgency >= PAGE_URGENCY
+
+    def first_page(self, urgency: int) -> bool:
+        return urgency >= PAGE_URGENCY and not self.paged
 
     def shares_symptom(self, metric: int) -> bool:
         return metric == MULTI_METRIC or MULTI_METRIC in self.metrics or metric in self.metrics

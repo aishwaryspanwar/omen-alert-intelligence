@@ -2,33 +2,50 @@
 
 *Omen: fewer alerts, earlier warnings, zero missed incidents.*
 
-Omen is a vendor-neutral alerting approach, plus a working prototype. It stays quiet on noise and speaks up early, before real incidents. This README is the design document: approach, assumptions, results, trade-offs and where every requirement is answered. The 8-week pilot is in [PILOT_PLAN.md](PILOT_PLAN.md); full numbers are in [results/report.md](results/report.md).
+Omen is a vendor-neutral alerting approach, plus a working prototype. It stays quiet on noise and speaks up early, before real incidents. This README is the design document: approach, assumptions, results, trade-offs and where every requirement is answered. The 8-week pilot is in [PILOT_PLAN.md](PILOT_PLAN.md); full numbers are in [results/report.md](results/report.md); an interactive one-page view is [results/dashboard.html](results/dashboard.html).
 
 > **Data honesty.** The only real input is the six-row table in the brief ([data/app_table.csv](data/app_table.csv)). Every metric reading, alert, incident, ticket and operator rating is **simulated**, calibrated so each app reproduces its table row. Every chart and report says so. Simulated results show that the method works on a world with these properties; they do not predict exact real-world numbers.
 
+> **Realistic expectation.** These simulated results are an upper bound: simulated noise is cleaner than real noise. **The target for the real pilot is a 40-70% reduction in non-actionable alerts.**
+
 ```
 python -m pip install -r requirements.txt
-python run_all.py        # about 2-4 min: every result, chart and the PASS/FAIL checklist
-python -m pytest         # 26 tests, about 1 s
+python run_all.py        # about 3 min: every result, chart, the dashboard and the PASS/FAIL checklist
+python -m pytest         # 38 tests, about 1 s
 ```
+
+Open `results/dashboard.html` in any browser. It is a single file: no server, no internet.
 
 ## 1. Headline results (shadow test, last 8 weeks, simulated)
 
 | | App A legacy | App A Omen | App C legacy | App C Omen |
 |---|---|---|---|---|
-| Alerts / notifications per day | 902 | **2.7** | 1,222 | **1.8** |
-| Non-actionable per day (O1) | 862.8 | **0.86 (−99.9%)** | 1,196.6 | **0.80 (−99.9%)** |
-| Precision (actionable %) | 4.4% | 68% | 2.1% | 56% |
-| False pages per day | 1.39 | 0.30 | 0.79 | 0.18 |
+| Alerts / notifications per day | 902 | **3.1** | 1,222 | **3.1** |
+| Non-actionable per day (O1) | 862.8 | **1.46 (−99.8%)** | 1,196.6 | **2.18 (−99.8%)** |
+| Precision (actionable %) | 4.4% | 52% | 2.1% | 29% |
+| False pages per day | 1.39 | 0.23 | 0.79 | 0.14 |
 | Majors paged within 10 min (O2) | 13/13 | **13/13 (0 extra missed)** | 7/7 | **7/7 (0 extra missed)** |
+| Most pages for one incident | - | 2 (page + 1 escalation) | - | 2 (page + 1 escalation) |
 | Minor-issue recall | 100% | **94.9% (37/39)** | 100% | 100% (18/18) |
 | Median page lead before impact (O3) | 4 min | **7 min** | 1 min | 1 min |
-| Median first-alert lead | 20 min | 8 min | 11 min | 2 min |
-| Placebo windows (no incident) that also "warned" | 10/13 | 0/13 | 7/7 | 0/7 |
+| **Median useful lead** (see below) | 4 min | **10 min** | 1 min | **3 min** |
+| Median raw first-alert lead | 20 min | 10 min | 11 min | 3 min |
+| Placebo windows (no incident) that also "warned" | 12/13 | 0/13 | 7/7 | 0/7 |
 
-**Checklist** (printed by `run_all.py`): O1-O4 PASS, T1-T6 PASS. One hard constraint FAILS on the test weeks: **minor-issue recall on A is 94.9% (37 of 39), against a floor of 95%.** It is reported, not hidden (section 7). Training months: 98.7% on the worst pilot app.
+**Checklist** (printed by `run_all.py`): O1-O4 PASS, T1-T6 PASS. One hard constraint FAILS on the test weeks: **minor-issue recall on A is 94.9% (37 of 39), against a floor of 95%.** It is reported, not hidden; section 7 explains why no setting fixes it without breaking app C. Training months: 98.7% on the worst pilot app.
 
-**How to read the warning rows.** Legacy's 20-minute "first alert" lead looks better than Omen's 8, but it is not signal. Shift each incident's warning window one day earlier, to a time with no incident, and legacy "warns" in 10 of 13 windows on A and 7 of 7 on C. At 900 alerts a day something always fires. Omen's notifications fire in 0 of those placebo windows. The warning that mobilises people is the page, and Omen pages earlier on A (7 vs 4 min) and the same on C. C's precursors are short (mean ramp about 12 min), which limits what any trend can predict.
+### Useful lead time: warning that is not chance
+
+Legacy's raw "first alert" lead (20 min on A) looks better than Omen's (10 min), but most of it is not signal. Take the same warning window 1, 2 and 3 days earlier, when nothing was wrong: on A, legacy "warns" in 12 of 13 of those placebo windows, and on C in 7 of 7. At 900 alerts a day, something always fires.
+
+**Useful lead** counts only alerts from rules or detectors that stayed quiet in those placebo windows. A rule that fires there anyway tells you nothing about this incident.
+
+| App | Majors | Legacy raw lead | **Legacy useful lead** | **Omen useful lead** | Majors with useful warning (legacy / Omen) |
+|---|---|---|---|---|---|
+| A | 13 | 20 min | **4 min** | **10 min** | 10 / 12 |
+| C | 7 | 11 min | **1 min** | **3 min** | 4 / 6 |
+
+Chart: `results/chart_useful_lead.png`. Measured this way, Omen warns earlier on both pilot apps, and its notifications fire in 0 placebo windows. C's precursors are short (a mean ramp of about 12 min), which limits what any trend can predict.
 
 ## 2. Problem understanding and key data insights
 
@@ -65,6 +82,7 @@ data/app_table.csv ─► insights ─► pilot selection ─► calibrated simu
 | [omen/resilience.py](omen/resilience.py) | Fault-injection scenarios (T6) |
 | [omen/feedback.py](omen/feedback.py) | Weekly feedback proposals; phase-2 model prototype |
 | [omen/report.py](omen/report.py), [omen/plotting.py](omen/plotting.py) | `metrics.json`, `report.md`, charts, checklist |
+| [omen/dashboard.py](omen/dashboard.py), [omen/dashboard_template.html](omen/dashboard_template.html) | Self-contained `results/dashboard.html`, built only from `results/` files |
 
 ### 3.1 Pilot selection (T1, O4)
 
@@ -111,18 +129,19 @@ Result: every crit rule is a protected backstop (all caught majors), and every w
 
 | Layer | Rule | Why |
 |---|---|---|
-| Seasonal baseline | Median + MAD per (weekday/weekend, hour); interpolated between hours; learned on months 1-10 | "Normal at 3 pm" differs from "normal at 3 am"; median and MAD ignore past incidents |
+| Seasonal baseline | Median + MAD per (weekday/weekend, hour); interpolated between hours; learned on months 1-10 **excluding planned-maintenance minutes**. Thin hour buckets are filled from the neighbouring hours | "Normal at 3 pm" differs from "normal at 3 am"; median and MAD ignore past incidents; planned batch load must not define "normal" |
 | Persistence | Ticket (P2) only if z ≥ z_ticket in 80% of the last N min | Spikes and flapping are short; real issues persist |
 | Corroboration | Page (P1) if ≥ 2 metrics at z ≥ z_page, or 1 metric at z ≥ 10 | One metric at page level is often noise; two agreeing rarely are |
-| Early warning | Median-of-halves trend rising for 3 consecutive half-windows on ≥ 2 metrics, projected to reach page level within the horizon. **P1 only on High-criticality apps** (A, C, F), P2 elsewhere | Precursor ramps rise steadily; deploys step once and sit flat |
+| Early warning | Median-of-halves trend rising for 3 consecutive half-windows (5 or 10 min each) on ≥ 2 metrics, projected to reach page level within the horizon. **P1 only on High-criticality apps** (A, C, F), P2 elsewhere | Precursor ramps rise steadily; deploys step once and sit flat |
+| Joint early notice | P2 ticket when ≥ 2 metrics sit at z ≥ z_joint (2.5 or 3) together for 5 min: a lower bar than a single-metric ticket | Real precursors move several metrics at once; noise rarely does. A ticket, never a page, so it cannot add false pages |
 | Severity tiers | P1 page, P2 ticket, P3 dashboard only | Downgrade before delete: superseded rules move to P3 and stay visible |
-| Grouping | A signal joins an open problem if within 30 min and it shares a symptom (same metric, or multi-metric). One notification per problem, plus an escalation each time it worsens (ticket → single-source page → corroborated page). Problems last at most 120 min | One notification per problem, without unrelated noise masking a real issue |
+| Grouping | Within 30 min, **pages group app-wide** (an incident that trips several page rules is one problem), and **tickets group by symptom** (same metric, or multi-metric). One notification per problem, plus **at most one escalation** when it worsens (ticket → multi-metric ticket → page → corroborated page). Safety exception: the first page in a problem is always delivered. Problems last at most 120 min | One incident gives one page plus at most one escalation (previously app C saw 3 pages for one incident), and an open noisy ticket cannot mask an unrelated real issue |
 | Intentional duplicates | All copies still detect; they merge into one notification | Redundancy kept for the case where one source dies |
-| Maintenance | Holds **tickets** on declared metrics (CPU, latency) during planned windows, for at most 20 min; **never pages**, never protected rules, never data-quality alerts | Planned work explains a blip, not a sustained deviation |
+| Maintenance | Holds **tickets** (declared metrics, or multi-metric) during planned windows, for at most 20 min; released if the same detector is still firing then (judged per detector, not per fragment). **Never pages**, never protected rules, never data-quality alerts | Planned work explains a blip, not a sustained deviation |
 | Protected rules | Page rules that caught a major can never be suppressed, only grouped | O2 backstop: the alert that mobilised on-call last time still does |
 | Feedback loop | Weekly job proposes promotions and demotions from operator ratings (< 10% or ≥ 50% usefulness, ≥ 20 ratings over 4 weeks); **a human approves, and P1 changes always need the SRE owner + app owner** | Learning without automation risk |
 
-**Chosen setting** (tuned on months 1-10): z_ticket = 3, persistence = 10 min, z_page = 8, early-warning horizon = 40 min, half-window = 5 min.
+**Chosen setting** (tuned on months 1-10): z_ticket = 4, persistence = 5 min, z_page = 5, early-warning horizon = 40 min, half-window = 5 min, joint early notice at z = 3.
 
 **Phase 2 (prototype only): an explainable usefulness model.** A logistic regression on alert features (page or not, re-fires in the last hour, maintenance, time of day, metric) is trained on 10 months of ratings and scored on the pilot weeks. It reaches **AUC 0.57 (A) / 0.54 (C) against operator ratings, and 0.64 / 0.62 against ground truth**, which is weak. That is why it is phase 2:
 
@@ -136,16 +155,17 @@ Even in phase 2 it may only **rank or downgrade tickets, never drop or downgrade
 
 **Policy: constraints first, then noise, then warning.** This is lexicographic, not a weighted sum. There is no cost data to set a weight, and a weight would allow trading a missed major for fewer alerts. The asymmetry is explicit:
 
-1. **Hard constraints, all must hold on the training months:** 100% of majors paged within 10 min of impact; minor-issue recall ≥ 95%; ≤ 0.5 false pages/day.
-2. Among feasible settings, **least non-actionable notifications.** Settings within 10% of the best count as tied: at 99%+ reduction, a fraction of a notification a day matters less than minutes of warning.
-3. Tie-break on **earliest median page lead**, then earliest first-alert lead.
+1. **Hard constraints, all must hold on the training months:** 100% of majors paged within 10 min of impact; minor-issue recall ≥ 95% **plus a 2-point guard band** (≥ 97% while tuning); ≤ 0.5 false pages/day. The guard band exists because 8 test weeks hold only 20-40 minor issues, so one miss moves recall by 2.5-5 points.
+2. Among feasible settings, **least non-actionable notifications.** Settings within 0.5 notifications/day of the quietest count as tied: at 99%+ reduction, half a ticket a day matters less than minutes of real warning.
+3. Tie-break on **most useful lead** (warning not explained by chance), then earliest page lead.
 
 **What the data says** ([results/tuning_grid.csv](results/tuning_grid.csv), chart `chart_tuning_tradeoff.png`):
 
-- 53 of 162 grid points meet all constraints.
-- The quietest setting overall (0.26 non-actionable/day) misses 15% of minor issues. The chosen setting costs about 0.65 more notifications/day per app and keeps recall at 98.7% on training.
+- 78 of 324 grid points meet all constraints.
+- The quietest setting overall (0.22 non-actionable/day) misses 16% of minor issues. The chosen setting (1.82/day on training) keeps recall at 98.7% and false pages at 0.26/day.
 - **A missed major costs more than any number of extra alerts.** One missed major on A is about 37 downtime minutes. The cost of holding the line is less than one extra notification a day.
-- **45 grid points miss a major, and all 45 use the short early-warning window (3 min).** The likely mechanism is one seen during development: a false predictive page opens a problem just before a real ramp, and grouping absorbs the incident's page. The constraints-first rule is what screens these settings out.
+- **78 grid points miss a major, and all 78 use the lowest ticket threshold (z_ticket = 3).** The likely mechanism: frequent low-level tickets keep an earlier problem open, so a new incident's page is grouped into it. The constraints-first rule is what screens these settings out.
+- **Early warning, honestly.** The trend detector and the joint notice add little on these pilot apps (useful lead 10 and 3 min with or without them on the test weeks). Most of the gain over legacy comes from the seasonal baseline seeing the precursor ramp at any hour. C's precursors are too short for any trend to help much.
 
 **Safety mechanisms around the balance:**
 
@@ -164,7 +184,7 @@ See [PILOT_PLAN.md](PILOT_PLAN.md): the timeline, the prioritisation by measured
 |---|---|---|
 | Telemetry gap (3 h, latency) | "Data missing" alert after 3 min, delivered directly (never grouped away or held); corroboration then needs only 1 metric (fail open) | PASS: alert after 2 min |
 | Stale data (error rate 10 min late) | Readings > 3 min late are treated as missing → same path | PASS: alert after 2 min |
-| Cold start (3 days of history) | Baseline not ready → every legacy rule routed at its legacy tier, copies merged and grouped | PASS: 7/7 majors paged; 41 notifications/day vs 1.8 when warm (more alerts, not fewer) |
+| Cold start (3 days of history) | Baseline not ready → every legacy rule routed at its legacy tier, copies merged and grouped | PASS: 7/7 majors paged; 42 notifications/day vs 3.1 when warm (more alerts, not fewer) |
 | Omen crash (heartbeat lost for 194 min, covering a major) | Watchdog detects in 2 min, sends a "degraded" notice, replays buffered legacy alerts at their legacy tiers (deduplicated) | PASS: notice after 2 min; major paged 7 min *before* impact |
 
 All four are also covered by unit tests ([tests/test_engine.py](tests/test_engine.py)).
@@ -207,11 +227,12 @@ All four are also covered by unit tests ([tests/test_engine.py](tests/test_engin
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Missed major due to new logic | Customer outage, lost trust (O2) | Protected page rules; constraints-first tuning; shadow mode; 24 h rollback trigger; watchdog fallback |
-| Grouping masks a real issue inside a noisy problem | Late or missed minor issue | Symptom-aware grouping; escalation when worse; grouping ships only with seasonal detectors (staged replay: legacy-only grouping drops recall to about 90%) |
+| Grouping masks a real issue inside a noisy problem | Late or missed minor issue | Tickets group by symptom; spreading to more metrics escalates; grouping ships only with seasonal detectors (staged replay: legacy-only grouping drops recall to about 90%) |
+| One-escalation cap swallows a page | Missed major | The first page in a problem is always delivered (found and fixed during tuning; regression test `test_first_page_is_never_blocked_by_a_spent_ticket_escalation`) |
 | Maintenance hold hides a real issue during planned work | Missed minor issue (both A test misses) | Holds only tickets on declared metrics, at most 20 min; pages never held; maintenance windows declare their symptoms |
-| Seasonal baseline learns recurring maintenance load as normal | Lower sensitivity at those hours (A's misses peaked at z ≈ 5) | Pilot action: exclude maintenance windows from baseline fitting, then measure the noise cost |
-| Early-warning false pages | Pager fatigue, masked incidents | Requires 2+ metrics, 3 rising half-windows; High-criticality apps only; grid shows short windows miss majors, so they were rejected |
-| Simulation favours Omen (i.i.d. spikes, clean seasonality) | Real reduction will be lower than 99.9% | O1 needs 40%; merging copies alone gave 81-86%; judge on pilot data, not on this |
+| Seasonal baseline learns recurring maintenance load as normal | Lower sensitivity at those hours | Done: maintenance minutes are excluded from the baseline fit. Together with per-detector release of held tickets, non-actionable notifications on A rose from 0.86 to 1.46/day (long deploys now release a ticket); false pages fell from 0.30 to 0.23/day |
+| Early-warning false pages | Pager fatigue, masked incidents | Requires 2+ metrics, 3 rising half-windows; High-criticality apps only; the joint notice is a ticket, never a page |
+| Simulation favours Omen (i.i.d. spikes, clean seasonality) | Real reduction will be lower than 99.8% | Treat simulated results as an upper bound; **real pilot target 40-70%**. O1 needs 40%; merging copies alone gave 81-86% here |
 | Small samples (7-13 majors, 18-39 minors in 8 weeks) | One event moves a rate by 3-14 points | Report counts and intervals; pool 8 weeks for go / no-go |
 | Bad operator ratings drive bad rule changes | Noise returns, or useful rules get demoted | Ratings only propose; records override ratings; lone votes ignored; humans approve; P1 needs two approvers |
 | Omen itself fails | Silent monitoring | Watchdog 2-min fallback to deduplicated legacy; "degraded" notice; telemetry-gap alerts; cold-start fallback |
@@ -221,7 +242,8 @@ All four are also covered by unit tests ([tests/test_engine.py](tests/test_engin
 - **The data is simulated.** Real alert streams have correlated noise, topology, deploy events and seasonality that changes over the year. The method transfers; the exact numbers do not.
 - **The simulation is built so legacy crit rules are precise.** Noise lives in warn rules. If real crit rules are noisy, protected pages would breach the false-page budget, and the feedback loop would need to propose (human-approved) persistence on them.
 - **App-level time windows.** Labelling and "actionable" use whole-app windows, not per-metric root cause, so some noise inside an incident window counts as actionable for both systems.
-- **Short precursors (C).** Early warning cannot help much when the ramp is about 12 min. C's page lead is unchanged (1 min).
+- **Short precursors (C).** Early warning cannot help much when the ramp is about 12 min. C's page lead is unchanged (1 min); useful lead is 3 vs 1 min.
+- **Mild issues during the nightly batch window (A).** Two CPU issues barely above batch load were missed (section 7). Separating them needs batch-job telemetry (job runtime, queue depth), not a lower threshold.
 - **Phase-2 model is weak** (AUC 0.54-0.57 vs ratings). It stays a prototype.
 - **MTTA / MTTR are not simulated.** They must be measured in the pilot.
 - **Tuned once.** One shared parameter set for both pilot apps, tuned on months 1-10; no re-tuning during the pilot.
@@ -232,37 +254,53 @@ All four are also covered by unit tests ([tests/test_engine.py](tests/test_engin
 
 | Item | Result | Evidence |
 |---|---|---|
-| O1 non-actionable −40% | PASS | A 99.9%, C 99.9% |
+| O1 non-actionable −40% | PASS | A 99.8%, C 99.8% (simulated upper bound; real pilot target 40-70%) |
 | O2 no extra missed critical incidents | PASS | 13/13 and 7/7 paged; 0 extra vs legacy |
-| O3 useful warning | PASS | Median page lead A 7 vs 4 min, C 1 vs 1; placebo: Omen 0, legacy 10/13 and 7/7 |
+| O3 useful warning | PASS | Median page lead A 7 vs 4 min, C 1 vs 1; useful lead A 10 vs 4 min, C 3 vs 1; placebo: Omen 0, legacy 12/13 and 7/7 |
 | O4 ≤ 2 apps, 8 weeks | PASS | A, C; 56 days |
 | T1-T3, T5, T6 | PASS | See checklist |
-| T4 setting feasible on training | PASS | 53/162 feasible |
+| T4 setting feasible on training | PASS | 78/324 feasible |
 | Test: 100% majors paged ≤ 10 min | PASS | 13/13, 7/7 |
-| Test: false pages ≤ 0.5/day | PASS | 0.30, 0.18 |
-| **Test: minor recall ≥ 95%** | **FAIL (A)** | **A 94.9% (37/39), C 100%.** Both misses were CPU issues inside planned maintenance windows, where the learned baseline is wider (peak z ≈ 5). Training recall was 98.7%. One more catch would pass; the risks table gives the fix to trial in the pilot. |
+| Test: false pages ≤ 0.5/day | PASS | 0.23, 0.14 |
+| **Test: minor recall ≥ 95%** | **FAIL (A)** | **A 94.9% (37/39), C 100% (18/18).** See below. |
+
+**Why A's minor recall cannot reach 95% here without breaking something else.** Both misses are mild CPU issues (5.5σ and 6.3σ) inside the 2 am batch window. Their z-score hovers at 2.5-4.5, barely above batch load. Three fixes were tried and kept, because each was right on the training data:
+
+1. Excluding maintenance minutes from the baseline raised their peak z from about 5 to 6.
+2. Judging held tickets per detector, not per fragment.
+3. The 2-point tuning guard band.
+
+The two misses remain. Every one of the 78 training-feasible settings was then scored on the test weeks, for diagnosis only:
+
+| Setting family | A recall | C recall | False pages/day (A / C) | Non-actionable/day (pilot mean) |
+|---|---|---|---|---|
+| z_ticket = 4 (chosen) | 94.9% (37/39) | 100% (18/18) | 0.23 / 0.14 | 1.8 |
+| z_ticket = 3 | 97.4% (38/39) | 94.4% (17/18) | 0.21 / 0.09-0.11 | 8.4 |
+
+No setting passes on both apps. Lowering the threshold fixes A, breaks C, and multiplies ticket noise by about 5. Picking a setting by its test result would also be overfitting. With 39 and 18 minor issues, one event decides the verdict: the 95% Wilson interval for 37/39 is about 83-99%. The real fix is batch-job telemetry (job runtime, queue depth), so the engine can tell "the batch is slow" from "the batch is hiding a problem". That is recommended for pilot weeks 5-6.
 
 ## 8. Requirements traceability
 
 | Requirement | Answered in | Key numbers |
 |---|---|---|
-| O1 reduce non-actionable ≥ 40% | `evaluate.py`, [results/shadow_test.csv](results/shadow_test.csv), `chart_alerts_before_after.png` | 862.8 → 0.86/day (A); 1,196.6 → 0.80/day (C) |
+| O1 reduce non-actionable ≥ 40% | `evaluate.py`, [results/shadow_test.csv](results/shadow_test.csv), `chart_alerts_before_after.png` | 862.8 → 1.46/day (A); 1,196.6 → 2.18/day (C) |
 | O2 no more missed critical | `evaluate.comparison_row`, protected rules in `policy.py` | 0 extra missed; 13/13, 7/7 |
-| O3 warning before incidents | `detectors.early_warning_condition`, `chart_warning_distribution.png`, placebo in `evaluate.score_stream` | Page lead 7 vs 4 min (A) |
+| O3 warning before incidents | `detectors.early_warning_condition`, `detectors.joint_condition`, useful lead in `evaluate.score_stream`, `chart_useful_lead.png` | Useful lead 10 vs 4 min (A), 3 vs 1 (C); page lead 7 vs 4 (A) |
 | O4 ≤ 2 apps, 8 weeks | `pilot_selection.py`, `config.TEST_PERIOD`, PILOT_PLAN.md | A + C, 56 days |
 | T1 pilot apps and why | §3.1, [results/pilot_scores.csv](results/pilot_scores.csv), `chart_pilot_scores.png` | C 89.0, A 86.8; stable 10/10 |
 | T2 useful / noisy / duplicate | §3.2, `classify.py`, [results/rule_scorecard.csv](results/rule_scorecard.csv), `chart_alert_classification.png` | 97-98% useful-vs-noise accuracy |
 | T3 improved approach, vendor-neutral | §3.3, `detectors.py`, `engine.py`, `policy.py`, `feedback.py` | numpy / pandas only |
-| T4 balance | §3.4, `evaluate.tune`, `chart_tuning_tradeoff.png` | 53/162 feasible; lexicographic policy |
+| T4 balance | §3.4, `evaluate.tune`, `chart_tuning_tradeoff.png` | 78/324 feasible; lexicographic policy with guard band |
 | T5 pilot metrics | PILOT_PLAN.md §4 | 12 metrics with targets |
 | T6 missing data / failure | §3.6, `engine.py`, `resilience.py`, `tests/test_engine.py` | 4/4 scenarios PASS |
 | Problem understanding, data insights | §2, [results/calculations.csv](results/calculations.csv) | 93.3% noise; A + C hold 61% |
 | Prioritisation | PILOT_PLAN.md §3, [results/rollout_stages.csv](results/rollout_stages.csv) | Copy merge = 81-86% for config only |
 | Implementation / operating model | PILOT_PLAN.md §2, §6 | Roles, weekly review, change log |
 | Success measures | PILOT_PLAN.md §4-5 | Go / no-go + rollback |
-| Risks and trade-offs | §5 | 9 risks with mitigations |
+| Risks and trade-offs | §5 | 10 risks with mitigations |
 | Calculations behind every recommendation | `results/*.csv`, [results/report.md](results/report.md) | Every number above is in a CSV |
 | Assumptions where data is missing | §4 | A1-A16 |
+| One-page view | [results/dashboard.html](results/dashboard.html), `omen/dashboard.py` | KPIs, per-app comparison, incident timeline, checklist |
 | Generative-AI usage note | §9 | |
 
 ## 9. Appendix: how generative AI was used

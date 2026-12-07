@@ -193,6 +193,9 @@ class EvaluationConfig:
     minor_notify_grace_min: int = 5
     min_major_page_rate: float = 1.0
     min_minor_recall: float = 0.95
+    # guard band used only while tuning: 8 test weeks hold ~20-40 minor issues, so one miss
+    # moves recall by 2.5-5 points; a setting must clear the floor with room to spare
+    tuning_recall_margin: float = 0.02
     max_false_pages_per_day: float = 0.5
     # settings within this many extra non-actionable notifications/day of the quietest
     # feasible one count as tied; ties go to the most useful warning

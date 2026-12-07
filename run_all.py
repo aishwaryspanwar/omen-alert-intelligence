@@ -15,6 +15,7 @@ import pandas as pd
 from omen import plotting
 from omen.classify import Label, classify_alerts, label_accuracy, rule_scorecard
 from omen.config import RESULTS_DIR, TEST_PERIOD, TRAIN_PERIOD, OmenConfig
+from omen.dashboard import write_dashboard
 from omen.data import app_profiles, load_app_table
 from omen.evaluate import AppContext, StreamScore, build_context, rollout_stages, shadow_test, tune
 from omen.feedback import phase2_prototype, weekly_review
@@ -141,8 +142,10 @@ def main() -> int:
     checklist = build_checklist(outputs)
     write_metrics(outputs, checklist, RESULTS_DIR / "metrics.json")
     write_report(outputs, checklist, RESULTS_DIR / "report.md")
+    dashboard = write_dashboard(RESULTS_DIR)
 
     print("\nOmen checklist (simulated data)\n" + format_checklist(checklist))
+    log.info("dashboard: %s", dashboard)
     log.info("finished in %.0f s; outputs in %s", time.perf_counter() - started, RESULTS_DIR)
     return 0
 

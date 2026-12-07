@@ -301,9 +301,10 @@ def reduction(new: StreamScore, legacy: StreamScore) -> float:
 
 
 def _feasible(score: StreamScore, cfg: EvaluationConfig) -> bool:
+    """Hard constraints on the training months, with a guard band on minor recall."""
     return (
         score.major_page_rate >= cfg.min_major_page_rate
-        and score.minor_recall >= cfg.min_minor_recall
+        and score.minor_recall >= cfg.min_minor_recall + cfg.tuning_recall_margin
         and score.false_pages_per_day <= cfg.max_false_pages_per_day
     )
 

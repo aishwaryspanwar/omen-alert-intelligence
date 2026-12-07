@@ -6,6 +6,13 @@ C,legacy,first notification,14.0
 C,legacy,first notification,11.0
 C,legacy,first notification,6.0
 C,legacy,first notification,13.0
+C,legacy,useful first notification,7.0
+C,legacy,useful first notification,1.0
+C,legacy,useful first notification,0.0
+C,legacy,useful first notification,1.0
+C,legacy,useful first notification,0.0
+C,legacy,useful first notification,1.0
+C,legacy,useful first notification,0.0
 C,legacy,first page,7.0
 C,legacy,first page,1.0
 C,legacy,first page,0.0
@@ -20,6 +27,13 @@ C,Omen,first notification,5.0
 C,Omen,first notification,0.0
 C,Omen,first notification,1.0
 C,Omen,first notification,5.0
+C,Omen,useful first notification,7.0
+C,Omen,useful first notification,3.0
+C,Omen,useful first notification,3.0
+C,Omen,useful first notification,5.0
+C,Omen,useful first notification,0.0
+C,Omen,useful first notification,1.0
+C,Omen,useful first notification,5.0
 C,Omen,first page,7.0
 C,Omen,first page,1.0
 C,Omen,first page,0.0
@@ -40,6 +54,19 @@ A,legacy,first notification,13.0
 A,legacy,first notification,24.0
 A,legacy,first notification,25.0
 A,legacy,first notification,22.0
+A,legacy,useful first notification,11.0
+A,legacy,useful first notification,3.0
+A,legacy,useful first notification,3.0
+A,legacy,useful first notification,7.0
+A,legacy,useful first notification,7.0
+A,legacy,useful first notification,4.0
+A,legacy,useful first notification,0.0
+A,legacy,useful first notification,0.0
+A,legacy,useful first notification,4.0
+A,legacy,useful first notification,0.0
+A,legacy,useful first notification,3.0
+A,legacy,useful first notification,5.0
+A,legacy,useful first notification,9.0
 A,legacy,first page,11.0
 A,legacy,first page,3.0
 A,legacy,first page,3.0
@@ -66,6 +93,19 @@ A,Omen,first notification,0.0
 A,Omen,first notification,12.0
 A,Omen,first notification,14.0
 A,Omen,first notification,12.0
+A,Omen,useful first notification,13.0
+A,Omen,useful first notification,7.0
+A,Omen,useful first notification,7.0
+A,Omen,useful first notification,7.0
+A,Omen,useful first notification,10.0
+A,Omen,useful first notification,6.0
+A,Omen,useful first notification,4.0
+A,Omen,useful first notification,14.0
+A,Omen,useful first notification,14.0
+A,Omen,useful first notification,0.0
+A,Omen,useful first notification,12.0
+A,Omen,useful first notification,14.0
+A,Omen,useful first notification,12.0
 A,Omen,first page,11.0
 A,Omen,first page,3.0
 A,Omen,first page,5.0

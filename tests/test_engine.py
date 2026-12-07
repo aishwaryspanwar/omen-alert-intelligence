@@ -222,3 +222,19 @@ def test_engine_is_deterministic(baseline, settings, params: EngineParams) -> No
     first = run(engine, Telemetry(values), NO_ALERTS, params).notifications
     second = run(engine, Telemetry(values), NO_ALERTS, params).notifications
     pd.testing.assert_frame_equal(first, second)
+
+
+def test_first_page_is_never_blocked_by_a_spent_ticket_escalation(baseline, settings) -> None:
+    """Ticket, then spreads to several metrics (escalation spent), then a real page arrives."""
+    engine = make_engine(baseline, settings)
+    signals = _signals(
+        [
+            (10, 40, Severity.P2, CPU),
+            (15, 40, Severity.P2, MULTI_METRIC),  # spreading: uses the ticket-level escalation
+            (20, 40, Severity.P1, MULTI_METRIC),  # first page: must still go out
+            (25, 40, Severity.P1, LATENCY),  # same incident: no second page
+        ]
+    )
+    notes = engine.group(signals, start_minute=0)
+    assert (notes["severity"] == Severity.P1).sum() == 1
+    assert notes["minute"].tolist() == [10, 15, 20]
