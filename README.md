@@ -14,21 +14,21 @@ Omen is a vendor-neutral alerting engine that stays quiet on noise and pages ear
 
 Pilot apps A and C, last 8 weeks, shadow mode (simulated data).
 
-| | Current alerting | Omen |
-|---|---|---|
-| Alerts per day (A / C) | 902.1 / 1,221.9 | **3.1 / 3.1** |
-| Non-actionable alerts cut (A / C) | - | **99.8% / 99.8%** |
-| Critical incidents caught (paged within 10 min) | 20/20 | **20/20, zero extra missed** |
-| False pages per day (A / C) | 1.39 / 0.79 | **0.23 / 0.14** |
-| Useful warning before impact, median (A / C) | 4 / 1 min | **10 / 3 min** |
-| Most pages for one incident | - | **2** (one page + one escalation) |
+|                                                 | Current alerting | Omen                              |
+| ----------------------------------------------- | ---------------- | --------------------------------- |
+| Alerts per day (A / C)                          | 902.1 / 1,221.9  | **3.1 / 3.1**                     |
+| Non-actionable alerts cut (A / C)               | -                | **99.8% / 99.8%**                 |
+| Critical incidents caught (paged within 10 min) | 20/20            | **20/20, zero extra missed**      |
+| False pages per day (A / C)                     | 1.39 / 0.79      | **0.23 / 0.14**                   |
+| Useful warning before impact, median (A / C)    | 4 / 1 min        | **10 / 3 min**                    |
+| Most pages for one incident                     | -                | **2** (one page + one escalation) |
 
 > **Simulated upper bound; real pilot target 40-70% reduction.**
 
 **One incident: 203 current alerts in under 3 hours vs 2 Omen pages, the first 7 minutes before impact.**
 
 ![Incident timeline: current alerts vs Omen pages (simulated data)](results/chart_incident_timeline.png)
-*Simulated data. App C, one major incident. Yellow: precursor; red: impact.*
+_Simulated data. App C, one major incident. Yellow: precursor; red: impact._
 
 ## The problem in numbers
 
@@ -49,7 +49,7 @@ From the brief's table ([results/calculations.csv](results/calculations.csv)):
 - **Grouping:** one notification per problem, plus at most one escalation; duplicate rule copies merge into one.
 - **Maintenance windows:** hold tickets for at most 20 min; **never suppress pages**.
 - **Protected rules:** page rules that caught past major incidents can be grouped, never suppressed.
-- **Feedback loop:** weekly operator ratings *propose* rule changes; a human approves, and page changes need two approvers.
+- **Feedback loop:** weekly operator ratings _propose_ rule changes; a human approves, and page changes need two approvers.
 
 ```mermaid
 flowchart LR
@@ -67,19 +67,19 @@ flowchart LR
 
 ## Brief coverage
 
-| Requirement | Result | Where |
-|---|---|---|
-| O1 Cut non-actionable alerts ≥ 40% | **PASS**: A 99.8%, C 99.8% | [shadow_test.csv](results/shadow_test.csv) |
-| O2 No extra missed critical incidents | **PASS**: 20/20 paged, 0 extra missed | [shadow_test.csv](results/shadow_test.csv) |
-| O3 Useful warning before incidents | **PASS**: page lead A 7 vs 4 min, C 1 vs 1; useful lead A 10 vs 4, C 3 vs 1 | [warning_times.csv](results/warning_times.csv) |
-| O4 ≤ 2 apps, 8 weeks | **PASS**: A + C, 56 days | [PILOT_PLAN.md](PILOT_PLAN.md) |
-| T1 Pilot selection | **PASS**: C 89.0, A 86.8; stable in 10/10 weight shifts | [pilot_scores.csv](results/pilot_scores.csv) |
-| T2 Useful / noisy / duplicate alerts | **PASS**: 97.2-98.3% useful-vs-noise accuracy | [rule_scorecard.csv](results/rule_scorecard.csv) |
-| T3 Improved, vendor-neutral approach | **PASS**: layered engine, NumPy + pandas only | [omen/engine.py](omen/engine.py) |
-| T4 Balance noise vs missed incidents | **PASS**: 78/324 settings meet every hard constraint | [tuning_grid.csv](results/tuning_grid.csv) |
-| T5 Pilot metrics | **PASS**: 14 weekly metrics with targets | [PILOT_PLAN.md](PILOT_PLAN.md) |
-| T6 Missing data and engine failure | **PASS**: 4/4 failure scenarios | [metrics.json](results/metrics.json) |
-| Self-imposed target: minor-issue recall ≥ 95% | **A 94.9% (37/39)**, C 100% (18/18) | [Limitations](#assumptions-and-limitations) |
+| Requirement                                   | Result                                                                      | Where                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| O1 Cut non-actionable alerts ≥ 40%            | **PASS**: A 99.8%, C 99.8%                                                  | [shadow_test.csv](results/shadow_test.csv)       |
+| O2 No extra missed critical incidents         | **PASS**: 20/20 paged, 0 extra missed                                       | [shadow_test.csv](results/shadow_test.csv)       |
+| O3 Useful warning before incidents            | **PASS**: page lead A 7 vs 4 min, C 1 vs 1; useful lead A 10 vs 4, C 3 vs 1 | [warning_times.csv](results/warning_times.csv)   |
+| O4 ≤ 2 apps, 8 weeks                          | **PASS**: A + C, 56 days                                                    | [PILOT_PLAN.md](PILOT_PLAN.md)                   |
+| T1 Pilot selection                            | **PASS**: C 89.0, A 86.8; stable in 10/10 weight shifts                     | [pilot_scores.csv](results/pilot_scores.csv)     |
+| T2 Useful / noisy / duplicate alerts          | **PASS**: 97.2-98.3% useful-vs-noise accuracy                               | [rule_scorecard.csv](results/rule_scorecard.csv) |
+| T3 Improved, vendor-neutral approach          | **PASS**: layered engine, NumPy + pandas only                               | [omen/engine.py](omen/engine.py)                 |
+| T4 Balance noise vs missed incidents          | **PASS**: 78/324 settings meet every hard constraint                        | [tuning_grid.csv](results/tuning_grid.csv)       |
+| T5 Pilot metrics                              | **PASS**: 14 weekly metrics with targets                                    | [PILOT_PLAN.md](PILOT_PLAN.md)                   |
+| T6 Missing data and engine failure            | **PASS**: 4/4 failure scenarios                                             | [metrics.json](results/metrics.json)             |
+| Self-imposed target: minor-issue recall ≥ 95% | **A 94.9% (37/39)**, C 100% (18/18)                                         | [Limitations](#assumptions-and-limitations)      |
 
 The 95% minor-issue target is stricter than the brief, which only requires no extra missed **critical** incidents (O2: PASS).
 
@@ -90,7 +90,7 @@ The 95% minor-issue target is stricter than the brief, which only requires no ex
 **Omen sends about 3 notifications a day per pilot app where current alerting sends 900-1,200.**
 
 ![Alerts per day, current vs Omen (simulated data)](results/chart_alerts_before_after.png)
-*Simulated data. Log scale; all six apps.*
+_Simulated data. Log scale; all six apps._
 
 - Non-actionable alerts: 862.8 → 1.46/day on A, 1,196.6 → 2.18/day on C.
 - The single biggest step is merging intentional duplicate rule copies: 81-86% of the cut on its own ([rollout_stages.csv](results/rollout_stages.csv)).
@@ -100,10 +100,10 @@ The 95% minor-issue target is stricter than the brief, which only requires no ex
 **Counting only warning that is not chance, Omen warns earlier than current alerting on both pilot apps.**
 
 ![Useful lead time (simulated data)](results/chart_useful_lead.png)
-*Simulated data.*
+_Simulated data._
 
 ![Warning time per incident (simulated data)](results/chart_warning_distribution.png)
-*Simulated data. Each dot is one critical incident.*
+_Simulated data. Each dot is one critical incident._
 
 - **Useful lead** counts only alerts from rules that stay quiet in **placebo windows**: the same time window 1-3 days earlier, when nothing was wrong.
 - Current alerting's raw 20-min lead on A is mostly chance: it also "warned" in 12 of 13 placebo windows. Omen: 0 of 13.
@@ -114,7 +114,7 @@ The 95% minor-issue target is stricter than the brief, which only requires no ex
 **Hard constraints come first; only then is noise minimised.**
 
 ![Tuning trade-off (simulated data)](results/chart_tuning_tradeoff.png)
-*Simulated data. Each dot is one setting tried on months 1-10.*
+_Simulated data. Each dot is one setting tried on months 1-10._
 
 - Hard constraints: every critical incident paged within 10 min, ≤ 0.5 false pages/day (the page budget), minor-issue recall ≥ 95% plus a 2-point guard band.
 - The quietest setting (0.225 non-actionable/day) misses 16% of minor issues, so it is rejected.
@@ -125,7 +125,7 @@ The 95% minor-issue target is stricter than the brief, which only requires no ex
 **Most current alerts are duplicate copies or flapping; under 1% are useful on the pilot apps.**
 
 ![Alert classification (simulated data)](results/chart_alert_classification.png)
-*Simulated data.*
+_Simulated data._
 
 - Duplicates: 80.6% (A) and 85.5% (C). Flapping: 18.1% and 13.6%. Useful: 0.5% and 0.3%.
 - Evidence combines incident records with operator ratings; records win conflicts, and a lone operator vote is not enough.
@@ -136,7 +136,7 @@ The 95% minor-issue target is stricter than the brief, which only requires no ex
 **A and C win clearly, and the choice never changes under ±10-point weight shifts.**
 
 ![Pilot selection score (not simulated)](results/chart_pilot_scores.png)
-*From the brief's table, not simulated.*
+_From the brief's table, not simulated._
 
 - Criteria: noise volume 35, criticality 25, downtime 15, incidents in 8 weeks 15, warning gap 10.
 - C 89.0, A 86.8; the next app, E, scores 53.6.
@@ -145,21 +145,21 @@ The 95% minor-issue target is stricter than the brief, which only requires no ex
 
 Principle: **fail open (more alerts), never silent.**
 
-| Failure | Behaviour | Result (app C, test weeks, simulated) |
-|---|---|---|
-| Telemetry gap (3 h, latency) | "Data missing" alert, never grouped away or held; pages need only 1 metric while blind | Alert after 2 min |
-| Stale data (10 min late) | Late readings treated as missing | Alert after 2 min |
-| Cold start (3 days of history) | Fall back to current static rules, deduplicated | 7/7 incidents paged; 42.1 alerts/day vs 3.1 warm |
-| Omen engine outage | Watchdog switches to deduplicated current rules and sends a "degraded" notice | Notice after 2 min; incident paged 7 min before impact |
+| Failure                        | Behaviour                                                                              | Result (app C, test weeks, simulated)                  |
+| ------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Telemetry gap (3 h, latency)   | "Data missing" alert, never grouped away or held; pages need only 1 metric while blind | Alert after 2 min                                      |
+| Stale data (10 min late)       | Late readings treated as missing                                                       | Alert after 2 min                                      |
+| Cold start (3 days of history) | Fall back to current static rules, deduplicated                                        | 7/7 incidents paged; 42.1 alerts/day vs 3.1 warm       |
+| Omen engine outage             | Watchdog switches to deduplicated current rules and sends a "degraded" notice          | Notice after 2 min; incident paged 7 min before impact |
 
 ## Pilot plan
 
-| Weeks | What goes live |
-|---|---|
-| 1-2 | Baseline, alert labelling, shadow mode (nobody is paged by Omen) |
-| 3-4 | Quick win: merge duplicate rule copies |
-| 5-6 | Seasonal thresholds, persistence and grouping |
-| 7-8 | Early warning, review, go / no-go |
+| Weeks | What goes live                                                   |
+| ----- | ---------------------------------------------------------------- |
+| 1-2   | Baseline, alert labelling, shadow mode (nobody is paged by Omen) |
+| 3-4   | Quick win: merge duplicate rule copies                           |
+| 5-6   | Seasonal thresholds, persistence and grouping                    |
+| 7-8   | Early warning, review, go / no-go                                |
 
 Rollback trigger: any missed critical incident caused by the new logic is reverted within 24 h. Full plan, metrics and roles: [PILOT_PLAN.md](PILOT_PLAN.md).
 
@@ -169,19 +169,19 @@ Rollback trigger: any missed critical incident caused by the new logic is revert
 - Deterministic (fixed seeds); one config file ([omen/config.py](omen/config.py)) holds every constant.
 - One command rebuilds every result, chart, report and the dashboard in about 3 minutes.
 
-| Module | Responsibility |
-|---|---|
-| [insights.py](omen/insights.py) | Calculations from the brief's table |
-| [pilot_selection.py](omen/pilot_selection.py) | Weighted pilot scoring and sensitivity check |
-| [simulate.py](omen/simulate.py) | 12-month simulated world, calibrated to the table (max error 2.8%) |
-| [classify.py](omen/classify.py) | Alert labels and per-rule scorecards |
-| [detectors.py](omen/detectors.py) | Baseline, persistence, corroboration, trends |
-| [engine.py](omen/engine.py) | Routing, maintenance, watchdog, grouping |
-| [policy.py](omen/policy.py) | How each current rule is routed |
-| [evaluate.py](omen/evaluate.py) | Scoring, tuning, shadow test, useful lead |
-| [resilience.py](omen/resilience.py) | Failure scenarios |
-| [feedback.py](omen/feedback.py) | Weekly rule-change proposals, phase-2 model |
-| [plotting.py](omen/plotting.py), [report.py](omen/report.py), [dashboard.py](omen/dashboard.py) | Charts, report, checklist, dashboard |
+| Module                                                                                          | Responsibility                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [insights.py](omen/insights.py)                                                                 | Calculations from the brief's table                                |
+| [pilot_selection.py](omen/pilot_selection.py)                                                   | Weighted pilot scoring and sensitivity check                       |
+| [simulate.py](omen/simulate.py)                                                                 | 12-month simulated world, calibrated to the table (max error 2.8%) |
+| [classify.py](omen/classify.py)                                                                 | Alert labels and per-rule scorecards                               |
+| [detectors.py](omen/detectors.py)                                                               | Baseline, persistence, corroboration, trends                       |
+| [engine.py](omen/engine.py)                                                                     | Routing, maintenance, watchdog, grouping                           |
+| [policy.py](omen/policy.py)                                                                     | How each current rule is routed                                    |
+| [evaluate.py](omen/evaluate.py)                                                                 | Scoring, tuning, shadow test, useful lead                          |
+| [resilience.py](omen/resilience.py)                                                             | Failure scenarios                                                  |
+| [feedback.py](omen/feedback.py)                                                                 | Weekly rule-change proposals, phase-2 model                        |
+| [plotting.py](omen/plotting.py), [report.py](omen/report.py), [dashboard.py](omen/dashboard.py) | Charts, report, checklist, dashboard                               |
 
 ## Quickstart
 
@@ -201,7 +201,3 @@ Then open `results/dashboard.html` in a browser: one self-contained file, no ser
 - **Short build-ups limit early warning on C** (about 12 min); its page lead is unchanged at 1 min.
 - **Not measured:** time to acknowledge and resolve; these need the real pilot.
 - Full assumptions, risks and the design rationale are in [docs/DESIGN.md](docs/DESIGN.md).
-
-## Generative AI note
-
-Built with an AI coding assistant (Claude Code). It wrote the code, tests and documents, ran the pipeline and iterated on failures. Every number here is computed by `run_all.py` from fixed seeds and saved in `results/`. The PASS/FAIL checklist is computed, not written, and the one missed target was left visible rather than tuned away.
